@@ -71,6 +71,10 @@ jobs:
     needs: verify
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    env:
+      HOSTINGER_SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+      HOSTINGER_FTP_SERVER: ${{ secrets.HOSTINGER_FTP_SERVER }}
+      HOSTINGER_WEBHOOK_URL: ${{ secrets.HOSTINGER_WEBHOOK_URL }}
 
     steps:
       - name: Checkout repository
@@ -100,18 +104,18 @@ jobs:
           fi
 
       - name: Setup PHP 8.2 for optional SSH/FTP deploy
-        if: ${{ secrets.HOSTINGER_SSH_HOST != '' || secrets.HOSTINGER_FTP_SERVER != '' }}
+        if: env.HOSTINGER_SSH_HOST != '' || env.HOSTINGER_FTP_SERVER != ''
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
           tools: composer:v2
 
       - name: Install production Composer dependencies (SSH/FTP only)
-        if: ${{ secrets.HOSTINGER_SSH_HOST != '' || secrets.HOSTINGER_FTP_SERVER != '' }}
+        if: env.HOSTINGER_SSH_HOST != '' || env.HOSTINGER_FTP_SERVER != ''
         run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 
       - name: Deploy via SSH (optional if HOSTINGER_SSH_HOST secret is set)
-        if: ${{ secrets.HOSTINGER_SSH_HOST != '' }}
+        if: env.HOSTINGER_SSH_HOST != ''
         env:
           SSH_PRIVATE_KEY: ${{ secrets.HOSTINGER_SSH_PRIVATE_KEY }}
           SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
@@ -120,7 +124,7 @@ jobs:
           DEPLOY_PATH: ${{ secrets.HOSTINGER_DEPLOY_PATH }}
         run: |
           mkdir -p ~/.ssh
-          echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
           ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts
           rsync -avz --delete \
@@ -132,14 +136,15 @@ jobs:
             --exclude='database/database.sqlite' \
             --exclude='storage/*.key' \
             --exclude='storage/app/public/*' \
-            --exclude='storage/framework/cache/*' \
+            --exclude='storage/framework/cache/data/*' \
             --exclude='storage/framework/sessions/*' \
-            --exclude='storage/framework/views/*' \
+            --exclude='storage/framework/views/*.php' \
             --exclude='storage/logs/*' \
             -e "ssh -p $SSH_PORT -i ~/.ssh/id_rsa" \
             ./ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
           ssh -p "$SSH_PORT" -i ~/.ssh/id_rsa "$SSH_USER@$SSH_HOST" "
             cd $DEPLOY_PATH && \
+            chmod -R 775 storage bootstrap/cache && \
             php artisan migrate --force && \
             php artisan db:seed --force && \
             php artisan config:cache && \
@@ -149,7 +154,7 @@ jobs:
           "
 
       - name: Deploy via FTP (optional if HOSTINGER_FTP_SERVER secret is set)
-        if: ${{ secrets.HOSTINGER_SSH_HOST == '' && secrets.HOSTINGER_FTP_SERVER != '' }}
+        if: env.HOSTINGER_SSH_HOST == '' && env.HOSTINGER_FTP_SERVER != ''
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.HOSTINGER_FTP_SERVER }}
@@ -170,5 +175,5 @@ jobs:
             **/storage/framework/views/**
 
       - name: Trigger Hostinger Git Webhook (optional if HOSTINGER_WEBHOOK_URL secret is set)
-        if: ${{ secrets.HOSTINGER_WEBHOOK_URL != '' }}
-        run: curl -fsSL -X POST "${{ secrets.HOSTINGER_WEBHOOK_URL }}"
+        if: env.HOSTINGER_WEBHOOK_URL != ''
+        run: curl -fsSL -X POST "$HOSTINGER_WEBHOOK_URL"
