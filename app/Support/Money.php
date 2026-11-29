@@ -12,9 +12,9 @@ use InvalidArgumentException;
  */
 final class Money
 {
-    public const int NANODOLLARS_PER_DOLLAR = 1_000_000_000;
+    public const NANODOLLARS_PER_DOLLAR = 1_000_000_000;
 
-    public const int NANODOLLARS_PER_CENT = 10_000_000;
+    public const NANODOLLARS_PER_CENT = 10_000_000;
 
     /**
      * Convert a decimal USD string (e.g. "0.169080000" or "25.50") to exact nanodollars.

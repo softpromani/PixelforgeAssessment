@@ -9,7 +9,7 @@ use Throwable;
 
 class PricingService
 {
-    private const string CACHE_KEY = 'pixelforge:pricing:v1';
+    private const CACHE_KEY = 'pixelforge:pricing:v1';
 
     public function __construct(
         private readonly ImageProviderInterface $provider,

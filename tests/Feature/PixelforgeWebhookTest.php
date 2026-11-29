@@ -17,7 +17,7 @@ class PixelforgeWebhookTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const string SECRET = 'whsec_test_secret';
+    private const SECRET = 'whsec_test_secret';
 
     protected function setUp(): void
     {

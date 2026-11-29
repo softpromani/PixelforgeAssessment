@@ -22,10 +22,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup PHP 8.2 (Hostinger compatibility)
+      - name: Setup PHP 8.3 (matches Hostinger PHP 8.3)
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.3'
           extensions: bcmath, curl, mbstring, openssl, pdo_mysql, pdo_sqlite, zip
           tools: composer:v2
 
@@ -103,11 +103,11 @@ jobs:
             echo "public/build is already up to date."
           fi
 
-      - name: Setup PHP 8.2 for optional SSH/FTP deploy
+      - name: Setup PHP 8.3 for optional SSH/FTP deploy
         if: env.HOSTINGER_SSH_HOST != '' || env.HOSTINGER_FTP_SERVER != ''
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.3'
           tools: composer:v2
 
       - name: Install production Composer dependencies (SSH/FTP only)
