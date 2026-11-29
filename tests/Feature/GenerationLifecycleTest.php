@@ -4,12 +4,14 @@ namespace Tests\Feature;
 
 use App\Enums\CreditTransactionType;
 use App\Enums\GenerationStatus;
+use App\Jobs\RetryGenerationSubmissionJob;
 use App\Models\Generation;
 use App\Models\User;
 use App\Services\WalletService;
 use App\Support\Money;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class GenerationLifecycleTest extends TestCase
@@ -231,7 +233,7 @@ class GenerationLifecycleTest extends TestCase
     public function test_429_concurrency_limit_dispatches_retry_job_under_async_queue(): void
     {
         config(['queue.default' => 'database']);
-        \Illuminate\Support\Facades\Queue::fake();
+        Queue::fake();
 
         $user = User::factory()->create();
         app(WalletService::class)->credit(
@@ -260,7 +262,7 @@ class GenerationLifecycleTest extends TestCase
             ])
             ->assertRedirect();
 
-        \Illuminate\Support\Facades\Queue::assertPushed(\App\Jobs\RetryGenerationSubmissionJob::class);
+        Queue::assertPushed(RetryGenerationSubmissionJob::class);
 
         $generation = Generation::query()->firstOrFail();
         $this->assertSame(GenerationStatus::Submitting, $generation->status);

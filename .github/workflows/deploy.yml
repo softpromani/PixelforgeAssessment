@@ -1,0 +1,159 @@
+name: CI/CD Deploy to Hostinger
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Test, Lint & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.2 (shared hosting compatibility)
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: bcmath, curl, mbstring, openssl, pdo_mysql, pdo_sqlite, zip
+          tools: composer:v2
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Prepare test environment
+        run: |
+          cp .env.example .env
+          touch database/database.sqlite
+          php artisan key:generate
+          php artisan ziggy:generate
+
+      - name: Check PHP code style (Pint)
+        run: ./vendor/bin/pint --test
+
+      - name: Check frontend lint
+        run: npm run lint
+
+      - name: Build production Vite assets
+        run: npm run build
+
+      - name: Run PHPUnit suite
+        run: ./vendor/bin/phpunit
+
+      - name: Upload built frontend assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-build
+          path: public/build
+          retention-days: 7
+
+  deploy:
+    name: Deploy to Hostinger
+    needs: verify
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer:v2
+
+      - name: Download built frontend assets
+        uses: actions/download-artifact@v4
+        with:
+          name: public-build
+          path: public/build
+
+      - name: Install production Composer dependencies
+        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Deploy via SSH (if HOSTINGER_SSH_HOST secret is set)
+        if: ${{ secrets.HOSTINGER_SSH_HOST != '' }}
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.HOSTINGER_SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT || '65002' }}
+          SSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
+          DEPLOY_PATH: ${{ secrets.HOSTINGER_DEPLOY_PATH }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts
+          rsync -avz --delete \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='node_modules' \
+            --exclude='tests' \
+            --exclude='.env' \
+            --exclude='database/database.sqlite' \
+            --exclude='storage/*.key' \
+            --exclude='storage/app/public/*' \
+            --exclude='storage/framework/cache/*' \
+            --exclude='storage/framework/sessions/*' \
+            --exclude='storage/framework/views/*' \
+            --exclude='storage/logs/*' \
+            -e "ssh -p $SSH_PORT -i ~/.ssh/id_rsa" \
+            ./ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
+          ssh -p "$SSH_PORT" -i ~/.ssh/id_rsa "$SSH_USER@$SSH_HOST" "
+            cd $DEPLOY_PATH && \
+            php artisan migrate --force && \
+            php artisan db:seed --force && \
+            php artisan config:cache && \
+            php artisan route:cache && \
+            php artisan view:cache && \
+            php artisan queue:restart
+          "
+
+      - name: Deploy via FTP (if HOSTINGER_FTP_SERVER secret is set and SSH is not)
+        if: ${{ secrets.HOSTINGER_SSH_HOST == '' && secrets.HOSTINGER_FTP_SERVER != '' }}
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.HOSTINGER_FTP_SERVER }}
+          username: ${{ secrets.HOSTINGER_FTP_USERNAME }}
+          password: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
+          server-dir: ${{ secrets.HOSTINGER_FTP_DIR || '/' }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/node_modules/**
+            **/tests/**
+            **/.env
+            **/database/database.sqlite
+            **/storage/logs/*
+            **/storage/framework/cache/**
+            **/storage/framework/sessions/**
+            **/storage/framework/views/**
+
+      - name: Trigger Hostinger Git Webhook (if HOSTINGER_WEBHOOK_URL secret is set)
+        if: ${{ secrets.HOSTINGER_SSH_HOST == '' && secrets.HOSTINGER_FTP_SERVER == '' && secrets.HOSTINGER_WEBHOOK_URL != '' }}
+        run: curl -fsSL -X POST "${{ secrets.HOSTINGER_WEBHOOK_URL }}"
+
+      - name: Deployment summary
+        if: ${{ secrets.HOSTINGER_SSH_HOST == '' && secrets.HOSTINGER_FTP_SERVER == '' && secrets.HOSTINGER_WEBHOOK_URL == '' }}
+        run: |
+          echo "CI verification and production build succeeded."
+          echo "Hostinger Git Auto-Deployment can pull main directly, or add HOSTINGER_SSH_* / HOSTINGER_FTP_* / HOSTINGER_WEBHOOK_URL secrets in GitHub Settings -> Secrets and variables -> Actions."

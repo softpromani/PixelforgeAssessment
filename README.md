@@ -224,17 +224,27 @@ Set the webhook URL on your local Pixelforge API key to `https://<your-tunnel-do
 
 ---
 
-## Production Deployment (Laravel Cloud)
+## Production Deployment (Hostinger Shared Hosting / CI-CD / Laravel Cloud)
 
+### Option A: Hostinger Shared Hosting + GitHub Actions CI/CD (`.github/workflows/deploy.yml`)
+1. `composer.json` locks `config.platform.php` to `8.2.28`, ensuring `composer.lock` installs cleanly across **PHP 8.2, 8.3, 8.4, and 8.5** on shared hosting build containers.
+2. On every push to `main`, [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) runs:
+   - PHP 8.2 `composer install`, `npm ci`, Pint style check, ESLint, `npm run build`, and full PHPUnit suite.
+   - Automated deployment to Hostinger when you configure any of these repository secrets in **GitHub → Settings → Secrets and variables → Actions**:
+     - **SSH (`rsync`, recommended if SSH is enabled on Hostinger)**: `HOSTINGER_SSH_HOST`, `HOSTINGER_SSH_PORT` (default `65002`), `HOSTINGER_SSH_USER`, `HOSTINGER_SSH_PRIVATE_KEY`, `HOSTINGER_DEPLOY_PATH` — uploads code + `vendor/` + built `public/build/`, then runs `migrate --force`, `db:seed --force`, and `optimize`.
+     - **FTP**: `HOSTINGER_FTP_SERVER`, `HOSTINGER_FTP_USERNAME`, `HOSTINGER_FTP_PASSWORD`, `HOSTINGER_FTP_DIR` — uploads code + `vendor/` + built `public/build/`.
+     - **Hostinger Git Auto-Deploy Webhook**: `HOSTINGER_WEBHOOK_URL` — triggers Hostinger's Git pull after CI passes.
+3. Configure your Hostinger MySQL credentials & Pixelforge **Production** API key in `.env` on Hostinger (`QUEUE_CONNECTION=database`, `APP_URL=https://<your-domain>`).
+4. Add a 1-minute Hostinger Cron Job to drain queued `429`/`503` retry jobs via `routes/console.php`:
+   ```bash
+   * * * * * /usr/bin/php /path/to/your/app/artisan schedule:run >> /dev/null 2>&1
+   ```
+5. Set the production Pixelforge key's webhook URL to `https://<your-domain>/webhooks/pixelforge` and verify delivery with Pixelforge's **"Send test event"** (`ping`) button.
+
+### Option B: Laravel Cloud
 1. Create a **separate** Pixelforge API key for production so local and deployed usage reports stay isolated.
-2. Set production environment variables:
-   - `APP_URL=https://your-deployed-url`
-   - `PIXELFORGE_API_KEY=...`
-   - `PIXELFORGE_WEBHOOK_SECRET=...`
-   - `PIXELFORGE_MARKUP_PERCENT=25`
-   - `QUEUE_CONNECTION=database` (enable a queue worker so `RetryGenerationSubmissionJob` executes asynchronously on `429`/`503`).
+2. Set production environment variables (`APP_URL`, `PIXELFORGE_API_KEY`, `PIXELFORGE_WEBHOOK_SECRET`, `PIXELFORGE_MARKUP_PERCENT=25`, `QUEUE_CONNECTION=database`).
 3. Run `php artisan migrate --force` and optionally `php artisan db:seed --force`.
-4. Set the production Pixelforge key's webhook URL to `https://your-deployed-url/webhooks/pixelforge` and verify delivery with Pixelforge's **"Send test event"** (`ping`) button.
 
 ---
 
