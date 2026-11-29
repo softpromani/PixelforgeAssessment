@@ -33,10 +33,7 @@ const config = computed(() => STATUS_MAP[props.status] ?? STATUS_MAP.queued);
 </script>
 
 <template>
-    <span
-        class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize"
-        :class="config.classes"
-    >
+    <span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize" :class="config.classes">
         <span class="relative flex size-2">
             <span class="inline-flex size-2 rounded-full" :class="config.dot" />
         </span>

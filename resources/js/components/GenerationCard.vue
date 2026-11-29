@@ -36,10 +36,7 @@ const formatDate = (iso: string | null) => {
                     class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                     @error="imageLoadFailed = true"
                 />
-                <div
-                    v-else
-                    class="flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center text-muted-foreground"
-                >
+                <div v-else class="flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center text-muted-foreground">
                     <ImageOff class="size-8 opacity-60" />
                     <p class="text-xs font-medium">Image URL expired</p>
                     <p class="text-[11px] opacity-75">Pixelforge signed URLs expire after 24 hours.</p>
@@ -68,9 +65,7 @@ const formatDate = (iso: string | null) => {
                         <p class="text-sm font-medium">
                             {{ generation.status === 'processing' ? 'Rendering artwork…' : 'Waiting in queue…' }}
                         </p>
-                        <p class="mt-0.5 text-xs text-muted-foreground">
-                            Up to {{ generation.max_user_cost_display }} held until completion
-                        </p>
+                        <p class="mt-0.5 text-xs text-muted-foreground">Up to {{ generation.max_user_cost_display }} held until completion</p>
                     </div>
                 </div>
             </template>
@@ -100,9 +95,7 @@ const formatDate = (iso: string | null) => {
                     <span v-if="generation.reference_images.length > 0">
                         • {{ generation.reference_images.length }} ref image{{ generation.reference_images.length > 1 ? 's' : '' }}
                     </span>
-                    <span v-if="generation.pixelforge_id" class="font-mono opacity-75">
-                        • {{ generation.pixelforge_id }}
-                    </span>
+                    <span v-if="generation.pixelforge_id" class="font-mono opacity-75"> • {{ generation.pixelforge_id }} </span>
                 </div>
             </div>
 
@@ -128,12 +121,7 @@ const formatDate = (iso: string | null) => {
                         >
                             {{ generation.actual_user_cost_display }}
                         </span>
-                        <span
-                            v-else-if="generation.status === 'failed'"
-                            class="font-mono font-semibold text-muted-foreground"
-                        >
-                            $0.00 (Free)
-                        </span>
+                        <span v-else-if="generation.status === 'failed'" class="font-mono font-semibold text-muted-foreground"> $0.00 (Free) </span>
                         <span v-else class="font-mono text-muted-foreground">Pending</span>
                     </div>
                 </div>

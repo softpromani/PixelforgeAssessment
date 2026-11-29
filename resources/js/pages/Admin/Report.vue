@@ -74,11 +74,7 @@ const startDate = ref(props.report.start_date);
 const endDate = ref(props.report.end_date);
 
 const applyRange = () => {
-    router.get(
-        route('admin.report'),
-        { start_date: startDate.value, end_date: endDate.value },
-        { preserveState: false },
-    );
+    router.get(route('admin.report'), { start_date: startDate.value, end_date: endDate.value }, { preserveState: false });
 };
 
 const selectLastDays = (days: number) => {
@@ -145,14 +141,14 @@ const selectLastDays = (days: number) => {
                             <template v-else-if="report.reconciliation.status === 'ok'">
                                 Provider Usage Variance Detected (Diff: ${{ report.reconciliation.diff_usd }})
                             </template>
-                            <template v-else>
-                                Live Pixelforge /v1/usage Reconciliation Unavailable
-                            </template>
+                            <template v-else> Live Pixelforge /v1/usage Reconciliation Unavailable </template>
                         </p>
                         <p class="mt-0.5 text-xs text-muted-foreground">
                             <template v-if="report.reconciliation.status === 'ok'">
-                                Local Provider Cost: <strong class="font-mono">${{ report.summary.provider_cost_usd }}</strong>
-                                ({{ report.summary.generations }} gens) · Pixelforge /v1/usage:
+                                Local Provider Cost: <strong class="font-mono">${{ report.summary.provider_cost_usd }}</strong> ({{
+                                    report.summary.generations
+                                }}
+                                gens) · Pixelforge /v1/usage:
                                 <strong class="font-mono">${{ report.reconciliation.pixelforge_total_cost_usd }}</strong>
                                 ({{ report.reconciliation.pixelforge_total_generations }} gens)
                             </template>
@@ -233,12 +229,8 @@ const selectLastDays = (days: number) => {
                             <tr v-for="day in report.daily" :key="day.date" class="hover:bg-muted/20">
                                 <td class="px-4 py-2.5 font-mono font-medium">{{ day.date }}</td>
                                 <td class="px-4 py-2.5 text-right font-mono">{{ day.generations }}</td>
-                                <td class="px-4 py-2.5 text-right font-mono" :title="`$${day.user_spend_usd}`">
-                                    ${{ day.user_spend_usd }}
-                                </td>
-                                <td class="px-4 py-2.5 text-right font-mono" :title="`$${day.provider_cost_usd}`">
-                                    ${{ day.provider_cost_usd }}
-                                </td>
+                                <td class="px-4 py-2.5 text-right font-mono" :title="`$${day.user_spend_usd}`">${{ day.user_spend_usd }}</td>
+                                <td class="px-4 py-2.5 text-right font-mono" :title="`$${day.provider_cost_usd}`">${{ day.provider_cost_usd }}</td>
                                 <td class="px-4 py-2.5 text-right font-mono font-semibold text-emerald-600 dark:text-emerald-400">
                                     ${{ day.profit_usd }}
                                 </td>

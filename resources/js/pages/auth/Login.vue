@@ -60,9 +60,7 @@ const submit = () => {
                 <div class="grid gap-2">
                     <div class="flex items-center justify-between">
                         <Label for="password">Password</Label>
-                        <TextLink v-if="canResetPassword" :href="route('password.request')" class="text-sm" tabindex="5">
-                            Forgot password?
-                        </TextLink>
+                        <TextLink v-if="canResetPassword" :href="route('password.request')" class="text-sm" tabindex="5"> Forgot password? </TextLink>
                     </div>
                     <Input
                         id="password"
@@ -93,12 +91,8 @@ const submit = () => {
             <div class="rounded-lg border border-border bg-muted/30 p-3 text-xs">
                 <p class="mb-2 font-medium text-muted-foreground">Seeded demo accounts (password: <code class="font-mono">password</code>)</p>
                 <div class="grid grid-cols-2 gap-2">
-                    <Button type="button" variant="outline" size="sm" @click="fillDemo('demo@pixelforge-studio.test')">
-                        Creator ($10)
-                    </Button>
-                    <Button type="button" variant="outline" size="sm" @click="fillDemo('admin@pixelforge-studio.test')">
-                        Operator Admin
-                    </Button>
+                    <Button type="button" variant="outline" size="sm" @click="fillDemo('demo@pixelforge-studio.test')"> Creator ($10) </Button>
+                    <Button type="button" variant="outline" size="sm" @click="fillDemo('admin@pixelforge-studio.test')"> Operator Admin </Button>
                 </div>
             </div>
 

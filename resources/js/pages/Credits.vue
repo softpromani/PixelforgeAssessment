@@ -71,9 +71,7 @@ const formatDate = (iso: string | null) => {
                     <div class="mt-2 font-mono text-3xl font-bold tracking-tight" :title="`Exact: $${wallet?.available_usd}`">
                         {{ wallet?.available_display ?? '$0.00' }}
                     </div>
-                    <p class="mt-1 font-mono text-[11px] text-muted-foreground">
-                        Exact: ${{ wallet?.available_usd ?? '0.000000000' }}
-                    </p>
+                    <p class="mt-1 font-mono text-[11px] text-muted-foreground">Exact: ${{ wallet?.available_usd ?? '0.000000000' }}</p>
                 </div>
 
                 <div class="rounded-xl border border-border bg-card p-5 shadow-sm">
@@ -95,9 +93,7 @@ const formatDate = (iso: string | null) => {
                     <div class="mt-2 font-mono text-3xl font-bold tracking-tight" :title="`Exact: $${wallet?.balance_usd}`">
                         {{ wallet?.balance_display ?? '$0.00' }}
                     </div>
-                    <p class="mt-1 font-mono text-[11px] text-muted-foreground">
-                        Exact: ${{ wallet?.balance_usd ?? '0.000000000' }}
-                    </p>
+                    <p class="mt-1 font-mono text-[11px] text-muted-foreground">Exact: ${{ wallet?.balance_usd ?? '0.000000000' }}</p>
                 </div>
             </div>
 
@@ -133,15 +129,7 @@ const formatDate = (iso: string | null) => {
                 <form class="mt-4 flex flex-wrap items-end gap-3 border-t border-border/60 pt-4" @submit.prevent="submit">
                     <div class="w-48 space-y-1.5">
                         <Label for="amount_usd" class="text-xs">Custom Amount (USD)</Label>
-                        <Input
-                            id="amount_usd"
-                            v-model="form.amount_usd"
-                            type="number"
-                            step="0.01"
-                            min="1"
-                            max="1000"
-                            required
-                        />
+                        <Input id="amount_usd" v-model="form.amount_usd" type="number" step="0.01" min="1" max="1000" required />
                         <InputError :message="form.errors.amount_usd" />
                     </div>
                     <Button type="submit" :disabled="form.processing">
@@ -192,10 +180,7 @@ const formatDate = (iso: string | null) => {
                                 >
                                     {{ tx.amount_nanodollars >= 0 ? '+' : '' }}{{ tx.amount_display }}
                                 </td>
-                                <td
-                                    class="px-5 py-3 text-right font-mono text-xs text-muted-foreground"
-                                    :title="`Exact: $${tx.balance_after_usd}`"
-                                >
+                                <td class="px-5 py-3 text-right font-mono text-xs text-muted-foreground" :title="`Exact: $${tx.balance_after_usd}`">
                                     {{ tx.balance_after_display }}
                                 </td>
                                 <td class="px-5 py-3 text-right text-xs text-muted-foreground">

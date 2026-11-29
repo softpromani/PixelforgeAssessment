@@ -11,9 +11,7 @@ import { ArrowRight, CheckCircle2, Coins, ShieldCheck, Sparkles } from 'lucide-v
         <header class="border-b border-border/70">
             <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
                 <div class="flex items-center gap-2.5">
-                    <div
-                        class="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-indigo-600 text-white"
-                    >
+                    <div class="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-indigo-600 text-white">
                         <Sparkles class="size-4" />
                     </div>
                     <span class="font-semibold tracking-tight">Pixelforge Studio</span>
@@ -38,13 +36,11 @@ import { ArrowRight, CheckCircle2, Coins, ShieldCheck, Sparkles } from 'lucide-v
                         PromptEdit Senior Product Engineer Assessment
                     </span>
 
-                    <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">
-                        Exact-precision AI image generation & usage billing.
-                    </h1>
+                    <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">Exact-precision AI image generation & usage billing.</h1>
 
                     <p class="max-w-xl text-base leading-relaxed text-muted-foreground">
-                        Generate artwork through Pixelforge with transparent upfront token cost estimates, atomic credit holds,
-                        idempotent webhook reconciliation, and exact 9-decimal nanodollar accounting.
+                        Generate artwork through Pixelforge with transparent upfront token cost estimates, atomic credit holds, idempotent webhook
+                        reconciliation, and exact 9-decimal nanodollar accounting.
                     </p>
 
                     <div class="flex flex-wrap gap-3">
@@ -86,7 +82,8 @@ import { ArrowRight, CheckCircle2, Coins, ShieldCheck, Sparkles } from 'lucide-v
                             <div>
                                 <div class="font-medium">1:1 Provider Reconciliation</div>
                                 <p class="text-xs text-muted-foreground">
-                                    Operator report grouped by UTC completion day and reconciled directly against <code class="font-mono">/v1/usage</code>.
+                                    Operator report grouped by UTC completion day and reconciled directly against
+                                    <code class="font-mono">/v1/usage</code>.
                                 </p>
                             </div>
                         </li>

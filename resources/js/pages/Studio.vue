@@ -7,27 +7,9 @@ import { Label } from '@/components/ui/label';
 import { useGenerationPolling } from '@/composables/useGenerationPolling';
 import { estimateGenerationCost, toDisplayUsd, toExactUsd } from '@/composables/usePricingEstimator';
 import AppLayout from '@/layouts/AppLayout.vue';
-import type {
-    BreadcrumbItem,
-    GenerationItem,
-    GenerationQuality,
-    GenerationSize,
-    PricingConfig,
-    SharedData,
-} from '@/types';
+import type { BreadcrumbItem, GenerationItem, GenerationQuality, GenerationSize, PricingConfig, SharedData } from '@/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
-import {
-    AlertTriangle,
-    ArrowRight,
-    Check,
-    CreditCard,
-    ImagePlus,
-    Info,
-    Loader2,
-    Plus,
-    Sparkles,
-    Trash2,
-} from 'lucide-vue-next';
+import { AlertTriangle, ArrowRight, Check, CreditCard, ImagePlus, Info, Loader2, Plus, Sparkles, Trash2 } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
 const props = defineProps<{
@@ -68,16 +50,7 @@ const testKeywords = ['[succeed]', '[slow]', '[fail]', '[duplicate]', '[blocked]
 
 const validRefCount = computed(() => form.reference_images.filter((url) => url.trim().length > 0).length);
 
-const estimate = computed(() =>
-    estimateGenerationCost(
-        form.prompt,
-        form.size,
-        form.quality,
-        validRefCount.value,
-        props.pricing,
-        25,
-    ),
-);
+const estimate = computed(() => estimateGenerationCost(form.prompt, form.size, form.quality, validRefCount.value, props.pricing, 25));
 
 const canAfford = computed(() => {
     if (!wallet.value) return false;
@@ -178,7 +151,7 @@ const submit = () => {
                             maxlength="4000"
                             required
                             placeholder="Describe the image you want to create (e.g., A lighthouse on a misty cliff at dawn, oil painting)…"
-                            class="flex min-h-[116px] w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm shadow-xs transition placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            class="shadow-xs flex min-h-[116px] w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm transition placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         />
                         <InputError :message="form.errors.prompt" />
 
@@ -260,13 +233,7 @@ const submit = () => {
                                     Up to 4 public http(s) URLs. Each adds {{ pricing.tokens.per_reference_image }} input image tokens.
                                 </p>
                             </div>
-                            <Button
-                                v-if="form.reference_images.length < 4"
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                @click="addReferenceImage"
-                            >
+                            <Button v-if="form.reference_images.length < 4" type="button" variant="outline" size="sm" @click="addReferenceImage">
                                 <ImagePlus class="mr-1.5 size-3.5" />
                                 Add URL
                             </Button>
@@ -324,7 +291,9 @@ const submit = () => {
                         <div class="mt-4 space-y-2.5 text-xs">
                             <div class="flex items-center justify-between text-muted-foreground">
                                 <span>
-                                    Input text (~{{ estimate.inputTextMin }}–{{ estimate.inputTextMax }} tokens @ ${{ pricing.rates.input_text_tokens }}/1M)
+                                    Input text (~{{ estimate.inputTextMin }}–{{ estimate.inputTextMax }} tokens @ ${{
+                                        pricing.rates.input_text_tokens
+                                    }}/1M)
                                 </span>
                                 <span class="font-mono">
                                     {{ toDisplayUsd(estimate.inputTextEstimated * Number(pricing.rates.input_text_tokens) * 1000, 6) }}
@@ -332,18 +301,14 @@ const submit = () => {
                             </div>
 
                             <div class="flex items-center justify-between text-muted-foreground">
-                                <span>
-                                    Input images ({{ estimate.inputImage }} tokens @ ${{ pricing.rates.input_image_tokens }}/1M)
-                                </span>
+                                <span> Input images ({{ estimate.inputImage }} tokens @ ${{ pricing.rates.input_image_tokens }}/1M) </span>
                                 <span class="font-mono">
                                     {{ toDisplayUsd(estimate.inputImage * Number(pricing.rates.input_image_tokens) * 1000, 6) }}
                                 </span>
                             </div>
 
                             <div class="flex items-center justify-between text-muted-foreground">
-                                <span>
-                                    Output ({{ estimate.output.toLocaleString() }} exact @ ${{ pricing.rates.output_tokens }}/1M)
-                                </span>
+                                <span> Output ({{ estimate.output.toLocaleString() }} exact @ ${{ pricing.rates.output_tokens }}/1M) </span>
                                 <span class="font-mono">
                                     {{ toDisplayUsd(estimate.output * Number(pricing.rates.output_tokens) * 1000, 6) }}
                                 </span>
@@ -351,7 +316,9 @@ const submit = () => {
 
                             <div class="flex items-center justify-between text-muted-foreground">
                                 <span>
-                                    Reasoning ({{ estimate.reasoningMin.toLocaleString() }}–{{ estimate.reasoningMax.toLocaleString() }} @ ${{ pricing.rates.reasoning_tokens }}/1M)
+                                    Reasoning ({{ estimate.reasoningMin.toLocaleString() }}–{{ estimate.reasoningMax.toLocaleString() }} @ ${{
+                                        pricing.rates.reasoning_tokens
+                                    }}/1M)
                                 </span>
                                 <span class="font-mono">
                                     {{ toDisplayUsd(estimate.reasoningEstimated * Number(pricing.rates.reasoning_tokens) * 1000, 6) }}
@@ -383,7 +350,8 @@ const submit = () => {
                             <p class="mt-2 flex items-start gap-1.5 text-[11px] text-muted-foreground">
                                 <Info class="mt-0.5 size-3.5 shrink-0" />
                                 <span>
-                                    We hold the worst-case amount while processing, settle only the exact final token cost, and refund 100% if it fails.
+                                    We hold the worst-case amount while processing, settle only the exact final token cost, and refund 100% if it
+                                    fails.
                                 </span>
                             </p>
                         </div>
@@ -396,16 +364,9 @@ const submit = () => {
                             <div class="flex items-start gap-2">
                                 <AlertTriangle class="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
                                 <div class="space-y-2">
-                                    <p class="font-medium">
-                                        Insufficient credits for worst-case cost ({{ toDisplayUsd(estimate.userMaxNano, 4) }}).
-                                    </p>
+                                    <p class="font-medium">Insufficient credits for worst-case cost ({{ toDisplayUsd(estimate.userMaxNano, 4) }}).</p>
                                     <div class="flex flex-wrap gap-2">
-                                        <Button
-                                            type="button"
-                                            size="sm"
-                                            :disabled="quickTopUpBusy"
-                                            @click="quickBuyTen"
-                                        >
+                                        <Button type="button" size="sm" :disabled="quickTopUpBusy" @click="quickBuyTen">
                                             <Plus class="mr-1 size-3.5" />
                                             {{ quickTopUpBusy ? 'Adding…' : 'Buy $10 credits' }}
                                         </Button>

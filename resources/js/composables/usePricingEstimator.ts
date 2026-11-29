@@ -93,8 +93,7 @@ export function estimateGenerationCost(
     const reasonRate = ratePer1MToNanodollarsPerToken(pricing.rates.reasoning_tokens);
 
     const providerMinNano = inputTextMin * textRate + inputImage * imgRate + output * outRate + reasoningMin * reasonRate;
-    const providerEstimatedNano =
-        inputTextEstimated * textRate + inputImage * imgRate + output * outRate + reasoningEstimated * reasonRate;
+    const providerEstimatedNano = inputTextEstimated * textRate + inputImage * imgRate + output * outRate + reasoningEstimated * reasonRate;
     const providerMaxNano = inputTextMax * textRate + inputImage * imgRate + output * outRate + reasoningMax * reasonRate;
 
     return {

@@ -1,10 +1,13 @@
-name: CI/CD Deploy to Hostinger
+name: CI/CD Build & Deploy to Hostinger
 
 on:
   push:
     branches:
       - main
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 concurrency:
   group: deploy-${{ github.ref }}
@@ -19,7 +22,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup PHP 8.2 (shared hosting compatibility)
+      - name: Setup PHP 8.2 (Hostinger compatibility)
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
@@ -43,7 +46,6 @@ jobs:
           cp .env.example .env
           touch database/database.sqlite
           php artisan key:generate
-          php artisan ziggy:generate
 
       - name: Check PHP code style (Pint)
         run: ./vendor/bin/pint --test
@@ -57,7 +59,7 @@ jobs:
       - name: Run PHPUnit suite
         run: ./vendor/bin/phpunit
 
-      - name: Upload built frontend assets
+      - name: Upload built Vite assets
         uses: actions/upload-artifact@v4
         with:
           name: public-build
@@ -65,7 +67,7 @@ jobs:
           retention-days: 7
 
   deploy:
-    name: Deploy to Hostinger
+    name: Auto-Push Built Assets & Deploy
     needs: verify
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -73,23 +75,42 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Setup PHP 8.2
-        uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
-          tools: composer:v2
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
 
-      - name: Download built frontend assets
+      - name: Download built Vite assets
         uses: actions/download-artifact@v4
         with:
           name: public-build
           path: public/build
 
-      - name: Install production Composer dependencies
+      - name: Commit & push built Vite assets to main for Hostinger Git Auto-Deploy
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f public/build
+          if ! git diff --cached --quiet; then
+            git commit -m "ci: build production Vite assets [skip ci]"
+            git pull --rebase origin main
+            git push origin main
+            echo "Pushed updated public/build assets to main."
+          else
+            echo "public/build is already up to date."
+          fi
+
+      - name: Setup PHP 8.2 for optional SSH/FTP deploy
+        if: ${{ secrets.HOSTINGER_SSH_HOST != '' || secrets.HOSTINGER_FTP_SERVER != '' }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer:v2
+
+      - name: Install production Composer dependencies (SSH/FTP only)
+        if: ${{ secrets.HOSTINGER_SSH_HOST != '' || secrets.HOSTINGER_FTP_SERVER != '' }}
         run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 
-      - name: Deploy via SSH (if HOSTINGER_SSH_HOST secret is set)
+      - name: Deploy via SSH (optional if HOSTINGER_SSH_HOST secret is set)
         if: ${{ secrets.HOSTINGER_SSH_HOST != '' }}
         env:
           SSH_PRIVATE_KEY: ${{ secrets.HOSTINGER_SSH_PRIVATE_KEY }}
@@ -127,7 +148,7 @@ jobs:
             php artisan queue:restart
           "
 
-      - name: Deploy via FTP (if HOSTINGER_FTP_SERVER secret is set and SSH is not)
+      - name: Deploy via FTP (optional if HOSTINGER_FTP_SERVER secret is set)
         if: ${{ secrets.HOSTINGER_SSH_HOST == '' && secrets.HOSTINGER_FTP_SERVER != '' }}
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -148,12 +169,6 @@ jobs:
             **/storage/framework/sessions/**
             **/storage/framework/views/**
 
-      - name: Trigger Hostinger Git Webhook (if HOSTINGER_WEBHOOK_URL secret is set)
-        if: ${{ secrets.HOSTINGER_SSH_HOST == '' && secrets.HOSTINGER_FTP_SERVER == '' && secrets.HOSTINGER_WEBHOOK_URL != '' }}
+      - name: Trigger Hostinger Git Webhook (optional if HOSTINGER_WEBHOOK_URL secret is set)
+        if: ${{ secrets.HOSTINGER_WEBHOOK_URL != '' }}
         run: curl -fsSL -X POST "${{ secrets.HOSTINGER_WEBHOOK_URL }}"
-
-      - name: Deployment summary
-        if: ${{ secrets.HOSTINGER_SSH_HOST == '' && secrets.HOSTINGER_FTP_SERVER == '' && secrets.HOSTINGER_WEBHOOK_URL == '' }}
-        run: |
-          echo "CI verification and production build succeeded."
-          echo "Hostinger Git Auto-Deployment can pull main directly, or add HOSTINGER_SSH_* / HOSTINGER_FTP_* / HOSTINGER_WEBHOOK_URL secrets in GitHub Settings -> Secrets and variables -> Actions."

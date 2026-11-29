@@ -52,11 +52,7 @@ const statusTabs = [
 const search = ref(props.filters.search);
 
 const applyFilter = (status: string) => {
-    router.get(
-        route('history'),
-        { status, search: search.value || undefined },
-        { preserveState: true, replace: true },
-    );
+    router.get(route('history'), { status, search: search.value || undefined }, { preserveState: true, replace: true });
 };
 
 const submitSearch = () => {
@@ -73,15 +69,13 @@ const submitSearch = () => {
                 <div>
                     <h1 class="text-2xl font-semibold tracking-tight">Generation History</h1>
                     <p class="mt-1 text-sm text-muted-foreground">
-                        {{ generations.total }} total request{{ generations.total === 1 ? '' : 's' }} — comparing upfront estimates with exact final token charges.
+                        {{ generations.total }} total request{{ generations.total === 1 ? '' : 's' }} — comparing upfront estimates with exact final
+                        token charges.
                     </p>
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <div
-                        v-if="hasActive"
-                        class="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs text-muted-foreground"
-                    >
+                    <div v-if="hasActive" class="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs text-muted-foreground">
                         <Loader2 class="size-3.5 animate-spin text-primary" />
                         Live updates on
                     </div>
@@ -127,10 +121,7 @@ const submitSearch = () => {
                 <GenerationCard v-for="gen in items" :key="gen.id" :generation="gen" />
             </div>
 
-            <div
-                v-else
-                class="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/50 p-14 text-center"
-            >
+            <div v-else class="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/50 p-14 text-center">
                 <HistoryIcon class="size-8 text-muted-foreground/60" />
                 <h3 class="mt-3 text-sm font-medium">No matching generations</h3>
                 <p class="mt-1 text-xs text-muted-foreground">Try clearing your filters or create a new image in the Studio.</p>
@@ -144,11 +135,7 @@ const submitSearch = () => {
                         :href="link.url"
                         preserve-scroll
                         class="rounded-md border px-3 py-1.5 text-xs font-medium transition"
-                        :class="
-                            link.active
-                                ? 'border-primary bg-primary text-primary-foreground'
-                                : 'border-border bg-card hover:bg-muted'
-                        "
+                        :class="link.active ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card hover:bg-muted'"
                     >
                         <span v-html="link.label" />
                     </Link>
