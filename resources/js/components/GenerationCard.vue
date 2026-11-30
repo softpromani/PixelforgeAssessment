@@ -28,14 +28,22 @@ const formatDate = (iso: string | null) => {
         <!-- Visual Canvas -->
         <div class="relative aspect-[4/3] w-full overflow-hidden bg-muted/40">
             <template v-if="generation.status === 'succeeded'">
-                <img
+                <a
                     v-if="generation.image_url && !generation.image_expired && !imageLoadFailed"
-                    :src="generation.image_url"
-                    :alt="generation.prompt"
-                    loading="lazy"
-                    class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                    @error="imageLoadFailed = true"
-                />
+                    :href="generation.image_url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Open full-size image"
+                    class="block h-full w-full"
+                >
+                    <img
+                        :src="generation.image_url"
+                        :alt="generation.prompt"
+                        loading="lazy"
+                        class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                        @error="imageLoadFailed = true"
+                    />
+                </a>
                 <div v-else class="flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center text-muted-foreground">
                     <ImageOff class="size-8 opacity-60" />
                     <p class="text-xs font-medium">Image URL expired</p>
@@ -70,7 +78,7 @@ const formatDate = (iso: string | null) => {
                 </div>
             </template>
 
-            <div class="absolute left-3 top-3">
+            <div class="absolute left-3 top-3 rounded-full bg-background/90 backdrop-blur-sm">
                 <StatusBadge :status="generation.status" />
             </div>
 
