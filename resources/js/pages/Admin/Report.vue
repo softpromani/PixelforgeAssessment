@@ -5,7 +5,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/vue3';
 import { AlertTriangle, CheckCircle2, Coins, DollarSign, Image as ImageIcon, RefreshCw, TrendingUp } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 interface DailyRow {
     date: string;
@@ -72,6 +72,20 @@ const breadcrumbs: BreadcrumbItem[] = [{ title: 'Operator Report', href: '/admin
 
 const startDate = ref(props.report.start_date);
 const endDate = ref(props.report.end_date);
+const showEmptyDays = ref(false);
+
+const hasDayActivity = (day: DailyRow): boolean => {
+    return (
+        day.generations > 0 ||
+        (day.pixelforge_generations ?? 0) > 0 ||
+        day.provider_cost_usd !== '0.000000000' ||
+        (day.pixelforge_cost_usd !== null && day.pixelforge_cost_usd !== '0.000000000') ||
+        (day.pixelforge_cost_usd !== null && !day.reconciled)
+    );
+};
+
+const emptyDaysCount = computed(() => props.report.daily.filter((day) => !hasDayActivity(day)).length);
+const visibleDailyRows = computed(() => (showEmptyDays.value ? props.report.daily : props.report.daily.filter(hasDayActivity)));
 
 const applyRange = () => {
     router.get(route('admin.report'), { start_date: startDate.value, end_date: endDate.value }, { preserveState: false });
@@ -209,8 +223,11 @@ const selectLastDays = (days: number) => {
 
             <!-- Daily Table -->
             <section class="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-                <div class="border-b border-border px-5 py-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-4">
                     <h2 class="text-base font-semibold">Daily Breakdown (UTC Completion Date)</h2>
+                    <Button v-if="emptyDaysCount > 0" type="button" variant="ghost" size="sm" @click="showEmptyDays = !showEmptyDays">
+                        {{ showEmptyDays ? 'Hide empty days' : `Show empty days (${emptyDaysCount})` }}
+                    </Button>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
@@ -226,7 +243,7 @@ const selectLastDays = (days: number) => {
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-border/70">
-                            <tr v-for="day in report.daily" :key="day.date" class="hover:bg-muted/20">
+                            <tr v-for="day in visibleDailyRows" :key="day.date" class="hover:bg-muted/20">
                                 <td class="px-4 py-2.5 font-mono font-medium">{{ day.date }}</td>
                                 <td class="px-4 py-2.5 text-right font-mono">{{ day.generations }}</td>
                                 <td class="px-4 py-2.5 text-right font-mono" :title="`$${day.user_spend_usd}`">${{ day.user_spend_usd }}</td>
@@ -250,6 +267,11 @@ const selectLastDays = (days: number) => {
                                         {{ day.reconciled ? 'Exact' : `Diff $${day.reconciliation_diff_usd}` }}
                                     </span>
                                     <span v-else class="text-muted-foreground">—</span>
+                                </td>
+                            </tr>
+                            <tr v-if="visibleDailyRows.length === 0">
+                                <td colspan="7" class="px-4 py-8 text-center text-muted-foreground">
+                                    No activity recorded in this UTC date range.
                                 </td>
                             </tr>
                         </tbody>
